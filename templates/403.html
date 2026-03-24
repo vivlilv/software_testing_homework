@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 1rem;">
+  <div style="font-size: 4rem; margin-bottom: 1rem;">🚫</div>
+  <h1 class="page-title" style="justify-content: center; font-size: 1.6rem;">Access Denied</h1>
+  <p style="color: var(--text-dim); font-size: 1rem; margin-bottom: 1.5rem;">
+    You don't have permission to enter this part of the tavern.
+  </p>
+  <a href="{{ url_for('shop') }}" class="btn btn-gold">🛒 Back to Shop</a>
+</div>
+{% endblock %}

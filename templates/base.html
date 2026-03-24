@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Tavern{% endblock %} — Hearthstone Tavern</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* ── Tokyo Night palette ───────────────────────────────────────── */
+      --bg:          #1a1b2e;   /* main background                       */
+      --bg-dark:     #13141f;   /* darkest surface (navbar, cards)       */
+      --bg-mid:      #1f2335;   /* panel / form backgrounds              */
+      --bg-highlight:#292e42;   /* hover rows, subtle surfaces           */
+      --border:      #3b4261;   /* default border colour                 */
+      --border-dim:  #2a2f45;   /* subtle borders                        */
+
+      /* accent colours */
+      --gold:        #e0af68;   /* TN yellow  — replaces old gold        */
+      --gold-dark:   #b8964a;
+      --gold-glow:   #ffd080;
+
+      --blue:        #7aa2f7;   /* TN blue                               */
+      --purple:      #bb9af7;   /* TN purple                             */
+      --cyan:        #7dcfff;   /* TN cyan                               */
+
+      /* text */
+      --text-light:  #c0caf5;   /* primary text                          */
+      --text-dim:    #565f89;   /* muted / labels                        */
+      --text-bright: #cfc9c2;   /* slightly warm bright text             */
+
+      /* card-type accents (kept close to original intent) */
+      --murloc:      #7dcfff;   /* cyan  — Murloc                        */
+      --beast:       #9ece6a;   /* TN green — Beast                      */
+      --pirate:      #f7768e;   /* TN red   — Pirate                     */
+
+      --shadow:      rgba(0,0,0,0.6);
+
+      /* legacy aliases so nothing breaks */
+      --brown-dark:  var(--bg-dark);
+      --brown-mid:   var(--bg-mid);
+      --brown-light: var(--border);
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'Crimson Text', Georgia, serif;
+      font-size: 17px;
+      background-color: var(--bg);
+      color: var(--text-light);
+    }
+
+    /* Tokyo Night subtle grid background */
+    body {
+      background-image:
+        radial-gradient(ellipse at 70% 10%, rgba(122,162,247,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 10% 90%, rgba(187,154,247,0.05) 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg-dark) 0%, var(--bg) 100%);
+    }
+
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { color: var(--gold-glow); text-decoration: underline; }
+
+    /* ── Navbar ───────────────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background:
+        linear-gradient(180deg, #1f2335 0%, #13141f 100%);
+      border-bottom: 3px solid var(--gold-dark);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.6), 0 1px 0 var(--gold-glow) inset;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      height: 62px;
+    }
+
+    .nav-brand {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 16px var(--gold-dark), 0 2px 4px rgba(0,0,0,0.8);
+      letter-spacing: 0.08em;
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-brand .flame { font-size: 1.2rem; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      padding: 0.45rem 1rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--gold-glow);
+      border-color: var(--gold-dark);
+      background: rgba(240,192,64,0.08);
+      text-shadow: 0 0 10px var(--gold-dark);
+      text-decoration: none;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--brown-light);
+      margin: 0 0.5rem;
+    }
+
+    /* Gold badge in nav */
+    .gold-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: linear-gradient(135deg, #292e42, #1f2335);
+      border: 1px solid var(--gold-dark);
+      border-radius: 20px;
+      padding: 0.3rem 0.85rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 8px var(--gold-dark);
+      letter-spacing: 0.04em;
+      box-shadow: 0 0 8px rgba(240,192,64,0.15);
+    }
+
+    .gold-badge .coin { font-size: 1rem; }
+
+    /* ── Main content ─────────────────────────────────────────────────── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ── Page heading ─────────────────────────────────────────────────── */
+    .page-title {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 24px rgba(240,192,64,0.35), 0 2px 8px rgba(0,0,0,0.8);
+      letter-spacing: 0.06em;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--brown-light);
+      padding-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* ── Flash messages ───────────────────────────────────────────────── */
+    .flash-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .flash {
+      padding: 0.75rem 1.25rem;
+      border-radius: 6px;
+      border-left: 4px solid;
+      font-size: 0.95rem;
+      font-weight: 600;
+      animation: slideIn 0.25s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .flash.success { background: rgba(129,199,132,0.12); border-color: #81c784; color: #c8e6c9; }
+    .flash.danger  { background: rgba(239, 83, 80,0.12); border-color: #ef5350; color: #ffcdd2; }
+    .flash.info    { background: rgba(79,195,247,0.12);  border-color: #4fc3f7; color: #b3e5fc; }
+    .flash.warning { background: rgba(255,183,77,0.12);  border-color: #ffb74d; color: #ffe0b2; }
+
+    /* ── Card components ─────────────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .hs-card {
+      position: relative;
+      background: linear-gradient(160deg, #1f2335, #13141f);
+      border: 2px solid var(--gold-dark);
+      border-radius: 12px;
+      padding: 1.2rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 1px 0 rgba(240,192,64,0.1) inset;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: default;
+    }
+
+    .hs-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.7), 0 0 20px rgba(240,192,64,0.18);
+      border-color: var(--gold);
+    }
+
+    /* Type-coloured top stripe */
+    .hs-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .hs-card.murloc::before { background: linear-gradient(90deg, var(--murloc), #0288d1); }
+    .hs-card.beast::before  { background: linear-gradient(90deg, var(--beast),  #388e3c); }
+    .hs-card.pirate::before { background: linear-gradient(90deg, var(--pirate), #b71c1c); }
+
+    .hs-card .card-type-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.55rem;
+      border-radius: 20px;
+      align-self: flex-start;
+    }
+
+    .hs-card.murloc .card-type-badge { background: rgba(79,195,247,0.18); color: var(--murloc); }
+    .hs-card.beast  .card-type-badge { background: rgba(129,199,132,0.18); color: var(--beast); }
+    .hs-card.pirate .card-type-badge { background: rgba(239,83,80,0.18);   color: var(--pirate); }
+
+    .hs-card .card-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-light);
+      line-height: 1.25;
+    }
+
+    .hs-card .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      font-style: italic;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .hs-card .card-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.25rem;
+      gap: 0.35rem;
+    }
+
+    .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .stat.hp     { background: rgba(239,83,80,0.18);   color: #ef9a9a; border: 1px solid rgba(239,83,80,0.3); }
+    .stat.attack { background: rgba(255,183,77,0.18);  color: #ffe082; border: 1px solid rgba(255,183,77,0.3); }
+    .stat.tier   { background: rgba(179,136,255,0.18); color: #ce93d8; border: 1px solid rgba(179,136,255,0.3); }
+
+    .card-cost {
+      position: absolute;
+      top: 0.6rem; right: 0.75rem;
+      background: linear-gradient(135deg, var(--gold-dark), #8b6400);
+      color: var(--brown-dark);
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--gold-glow);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.5rem 1.1rem;
+      border-radius: 6px;
+      border: 2px solid;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      line-height: 1;
+    }
+
+    .btn-gold {
+      background: linear-gradient(160deg, #b8964a, #7a5f20);
+      border-color: var(--gold);
+      color: #13141f;
+      box-shadow: 0 3px 12px rgba(224,175,104,0.2);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(160deg, var(--gold), #b8964a);
+      box-shadow: 0 4px 20px rgba(224,175,104,0.38);
+      transform: translateY(-1px);
+      color: #13141f;
+      text-decoration: none;
+    }
+
+    .btn-danger {
+      background: linear-gradient(160deg, #6a1f2a, #3d0f18);
+      border-color: var(--pirate);
+      color: #ffb3be;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(160deg, #8b1f2f, #6a1f2a);
+      transform: translateY(-1px);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .btn:disabled, .btn[disabled] {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ── Form elements ────────────────────────────────────────────────── */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    input[type=text],
+    input[type=password],
+    input[type=number],
+    select,
+    textarea {
+      background: rgba(19,20,31,0.8);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-light);
+      font-family: 'Crimson Text', serif;
+      font-size: 1rem;
+      padding: 0.55rem 0.85rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(122,162,247,0.15);
+    }
+
+    select option { background: #1f2335; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* checkbox row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    input[type=checkbox] {
+      width: 16px; height: 16px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* ── Filter bar ───────────────────────────────────────────────────── */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+      background: rgba(19,20,31,0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .filter-bar .form-group { margin-bottom: 0; min-width: 140px; }
+    .filter-bar .form-group select { padding: 0.4rem 0.7rem; }
+
+    /* ── Tables (admin) ───────────────────────────────────────────────── */
+    .hs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .hs-table th {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      border-bottom: 2px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+
+    .hs-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-dim);
+      vertical-align: middle;
+    }
+
+    .hs-table tr:hover td {
+      background: rgba(122,162,247,0.05);
+    }
+
+    /* ── Utility ──────────────────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-dim);
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+    .tag {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border-radius: 20px;
+    }
+
+    .tag.murloc { background: rgba(79,195,247,0.18);  color: var(--murloc); }
+    .tag.beast  { background: rgba(129,199,132,0.18); color: var(--beast); }
+    .tag.pirate { background: rgba(239,83,80,0.18);   color: var(--pirate); }
+
+    /* ── Footer ───────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border-dim);
+      letter-spacing: 0.04em;
+    }
+  </style>
+
+  {% block head %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- ── Navbar ─────────────────────────────────────────────────────────── -->
+  <nav>
+    <span class="nav-brand">
+      <span class="flame">🔥</span> Hearthstone Tavern
+    </span>
+
+    <ul class="nav-links">
+      {% if current_user.is_authenticated %}
+        <li><a href="{{ url_for('shop') }}"
+               class="{{ 'active' if request.endpoint == 'shop' }}">🛒 Shop</a></li>
+        <li><a href="{{ url_for('collection') }}"
+               class="{{ 'active' if request.endpoint == 'collection' }}">📦 Collection</a></li>
+
+        {% if current_user.is_admin %}
+          <li><div class="nav-divider"></div></li>
+          <li><a href="{{ url_for('admin_dashboard') }}"
+                 class="{{ 'active' if request.endpoint.startswith('admin') }}">⚙️ Admin</a></li>
+        {% endif %}
+
+        <li><div class="nav-divider"></div></li>
+        <li>
+          <span class="gold-badge">
+            <span class="coin">🪙</span>{{ current_user.gold }}
+          </span>
+        </li>
+        <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}"
+               class="{{ 'active' if request.endpoint == 'login' }}">Login</a></li>
+        <li><a href="{{ url_for('register') }}"
+               class="{{ 'active' if request.endpoint == 'register' }}">Register</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- ── Flash messages ─────────────────────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="max-width:1200px; margin: 1rem auto 0; padding: 0 1.5rem;">
+        <ul class="flash-list">
+          {% for category, message in messages %}
+            <li class="flash {{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── Page content ───────────────────────────────────────────────────── -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    ⚔️ &nbsp; Hearthstone Tavern &nbsp;·&nbsp; Built with Flask &nbsp;·&nbsp; May your draws be legendary
+  </footer>
+
+</body>
+</html>

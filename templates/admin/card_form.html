@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Card{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">
+  {% if action == 'Add' %}➕ Add New Card{% else %}✏️ Edit Card{% endif %}
+</h1>
+
+<div style="max-width: 580px;">
+
+  <div style="
+    background: linear-gradient(160deg, #2b1600, #1a0d00);
+    border: 2px solid var(--gold-dark);
+    border-radius: 14px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  ">
+
+    <form method="POST"
+          action="{{ url_for('admin_add_card') if action == 'Add' else url_for('admin_edit_card', card_id=card.id) }}">
+
+      <!-- Name -->
+      <div class="form-group">
+        <label for="name">🃏 Card Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="e.g. Murloc Tidecaller"
+          value="{{ card.name if card else '' }}"
+          required
+          autofocus
+        />
+      </div>
+
+      <!-- Type + Tier row -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+
+        <div class="form-group">
+          <label for="card_type">🐾 Card Type</label>
+          <select name="card_type" id="card_type"
+                  {% if action == 'Edit' %}disabled title="Type cannot be changed after creation"{% endif %}>
+            {% for t in card_types %}
+              <option value="{{ t }}"
+                {{ 'selected' if card and card.card_type == t }}>
+                {% if t == 'murloc' %}🐟{% elif t == 'beast' %}🐾{% else %}☠️{% endif %}
+                {{ t | capitalize }}
+              </option>
+            {% endfor %}
+          </select>
+          {% if action == 'Edit' %}
+            {# Hidden field because disabled inputs aren't submitted #}
+            <input type="hidden" name="card_type" value="{{ card.card_type }}" />
+            <small style="color: var(--brown-light); font-size: 0.72rem;">Type is locked after creation.</small>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="tier">★ Tavern Tier (1–6)</label>
+          <select name="tier" id="tier">
+            {% for t in range(1, 7) %}
+              <option value="{{ t }}"
+                {{ 'selected' if card and card.tier == t }}>
+                Tier {{ t }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+      </div>
+
+      <!-- HP + Attack + Cost row -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+
+        <div class="form-group">
+          <label for="hp">❤️ HP</label>
+          <input
+            type="number"
+            id="hp"
+            name="hp"
+            min="1"
+            value="{{ card.hp if card else 1 }}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="attack">⚔️ Attack</label>
+          <input
+            type="number"
+            id="attack"
+            name="attack"
+            min="1"
+            value="{{ card.attack if card else 1 }}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="cost">🪙 Cost</label>
+          <input
+            type="number"
+            id="cost"
+            name="cost"
+            min="1"
+            value="{{ card.cost if card else 3 }}"
+            required
+          />
+        </div>
+
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description">📜 Description</label>
+        <textarea
+          id="description"
+          name="description"
+          placeholder="Card ability or flavour text..."
+        >{{ card.description if card else '' }}</textarea>
+      </div>
+
+      <!-- Available toggle -->
+      <div class="form-group">
+        <div class="check-row">
+          <input
+            type="checkbox"
+            id="is_available"
+            name="is_available"
+            {{ 'checked' if not card or card.is_available }}
+          />
+          <label for="is_available" style="text-transform: none; font-size: 0.9rem; letter-spacing: 0; color: var(--text-dim);">
+            Available in shop
+          </label>
+        </div>
+        <small style="color: var(--brown-light); font-size: 0.72rem; margin-top: 0.2rem;">
+          Uncheck to hide the card from players without deleting it.
+        </small>
+      </div>
+
+      <!-- Actions -->
+      <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+        <button type="submit" class="btn btn-gold" style="flex: 1; padding: 0.7rem;">
+          {% if action == 'Add' %}➕ Add Card{% else %}💾 Save Changes{% endif %}
+        </button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost" style="flex: 0 0 auto; padding: 0.7rem 1.2rem;">
+          ✕ Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Live preview hint -->
+  <div style="
+    margin-top: 1.25rem;
+    background: rgba(240,192,64,0.05);
+    border: 1px solid var(--brown-light);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    font-style: italic;
+  ">
+    💡 Changes take effect immediately — players will see the updated card on their next shop visit.
+  </div>
+
+</div>
+
+{% endblock %}

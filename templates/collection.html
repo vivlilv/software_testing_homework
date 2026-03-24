@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}My Collection{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">📦 My Collection</h1>
+
+<!-- ── Summary bar ────────────────────────────────────────────────────── -->
+<div style="
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  align-items: center;
+">
+
+  <!-- Total cards -->
+  <div style="
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--brown-light);
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  ">
+    🃏 <span><strong style="color: var(--text-light);">{{ user_cards|length }}</strong> card{{ 's' if user_cards|length != 1 }} owned</span>
+  </div>
+
+  <!-- Gold balance -->
+  <div style="
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--gold-dark);
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  ">
+    🪙 <span><strong>{{ current_user.gold }}</strong> gold remaining</span>
+  </div>
+
+  <a href="{{ url_for('shop') }}" class="btn btn-ghost" style="margin-left: auto;">
+    🛒 Back to Shop
+  </a>
+
+</div>
+
+<!-- ── Card grid ──────────────────────────────────────────────────────── -->
+{% if user_cards %}
+  <div class="card-grid">
+    {% for uc in user_cards %}
+      <div class="hs-card {{ uc.card.card_type }}">
+
+        <!-- Cost bubble (sell refund hint) -->
+        <div class="card-cost" title="Sell for {{ uc.card.cost // 2 }} gold">
+          {{ uc.card.cost }}
+        </div>
+
+        <!-- Type badge -->
+        <span class="card-type-badge">
+          {% if uc.card.card_type == 'murloc' %}🐟
+          {% elif uc.card.card_type == 'beast' %}🐾
+          {% else %}☠️{% endif %}
+          {{ uc.card.card_type | capitalize }}
+        </span>
+
+        <!-- Name -->
+        <div class="card-name">{{ uc.card.name }}</div>
+
+        <!-- Description -->
+        <div class="card-desc">{{ uc.card.description or 'A mysterious card.' }}</div>
+
+        <!-- Stats -->
+        <div class="card-stats">
+          <span class="stat attack" title="Attack">⚔️ {{ uc.card.attack }}</span>
+          <span class="stat hp"     title="HP">❤️ {{ uc.card.hp }}</span>
+          <span class="stat tier"   title="Tier">★ {{ uc.card.tier }}</span>
+        </div>
+
+        <!-- Acquired date -->
+        <div style="font-size: 0.72rem; color: var(--brown-light); margin-top: 0.1rem;">
+          Acquired {{ uc.acquired_at.strftime('%b %d, %Y') }}
+        </div>
+
+        <!-- Sell button -->
+        <form method="POST" action="{{ url_for('sell', user_card_id=uc.id) }}"
+              onsubmit="return confirm('Sell {{ uc.card.name }} for {{ uc.card.cost // 2 }} gold?');"
+              style="margin-top: 0.5rem;">
+          <button type="submit" class="btn btn-danger" style="width: 100%;">
+            💰 Sell for {{ uc.card.cost // 2 }}g
+          </button>
+        </form>
+
+      </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <p>Your collection is empty.</p>
+    <p style="margin-top: 0.4rem; font-size: 0.88rem;">Head to the shop and spend some gold!</p>
+    <a href="{{ url_for('shop') }}" class="btn btn-gold" style="margin-top: 1.25rem; display: inline-block;">
+      🛒 Visit the Shop
+    </a>
+  </div>
+{% endif %}
+
+{% endblock %}

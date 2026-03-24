@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Shop{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">🛒 Tavern Shop</h1>
+
+<!-- ── Filter bar ──────────────────────────────────────────────────────── -->
+<form method="GET" action="{{ url_for('shop') }}">
+  <div class="filter-bar">
+
+    <div class="form-group">
+      <label for="type">Card Type</label>
+      <select name="type" id="type" onchange="this.form.submit()">
+        <option value="">All Types</option>
+        <option value="murloc"  {{ 'selected' if type_filter == 'murloc' }}>🐟 Murloc</option>
+        <option value="beast"   {{ 'selected' if type_filter == 'beast'  }}>🐾 Beast</option>
+        <option value="pirate"  {{ 'selected' if type_filter == 'pirate' }}>☠️ Pirate</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="tier">Tavern Tier</label>
+      <select name="tier" id="tier" onchange="this.form.submit()">
+        <option value="">All Tiers</option>
+        {% for t in range(1, 7) %}
+          <option value="{{ t }}" {{ 'selected' if tier_filter == t|string }}>
+            ★ Tier {{ t }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% if type_filter or tier_filter %}
+      <a href="{{ url_for('shop') }}" class="btn btn-ghost" style="align-self: flex-end;">
+        ✕ Clear filters
+      </a>
+    {% endif %}
+
+    <span style="margin-left: auto; align-self: flex-end; color: var(--text-dim); font-size: 0.85rem; font-style: italic;">
+      {{ cards|length }} card{{ 's' if cards|length != 1 }} available
+    </span>
+
+  </div>
+</form>
+
+<!-- ── Card grid ──────────────────────────────────────────────────────── -->
+{% if cards %}
+  <div class="card-grid">
+    {% for card in cards %}
+      <div class="hs-card {{ card.card_type }}">
+
+        <!-- Cost bubble -->
+        <div class="card-cost" title="{{ card.cost }} gold">{{ card.cost }}</div>
+
+        <!-- Type badge -->
+        <span class="card-type-badge">
+          {% if card.card_type == 'murloc' %}🐟{% elif card.card_type == 'beast' %}🐾{% else %}☠️{% endif %}
+          {{ card.card_type | capitalize }}
+        </span>
+
+        <!-- Name -->
+        <div class="card-name">{{ card.name }}</div>
+
+        <!-- Description -->
+        <div class="card-desc">{{ card.description or 'A mysterious card.' }}</div>
+
+        <!-- Stats row -->
+        <div class="card-stats">
+          <span class="stat attack" title="Attack">⚔️ {{ card.attack }}</span>
+          <span class="stat hp"     title="HP">❤️ {{ card.hp }}</span>
+          <span class="stat tier"   title="Tier">★ {{ card.tier }}</span>
+        </div>
+
+        <!-- Buy button -->
+        <form method="POST" action="{{ url_for('buy', card_id=card.id) }}" style="margin-top: 0.5rem;">
+          {% if current_user.gold >= card.cost %}
+            <button type="submit" class="btn btn-gold" style="width: 100%;">
+              🪙 Buy for {{ card.cost }}g
+            </button>
+          {% else %}
+            <button type="button" class="btn btn-ghost" style="width: 100%;" disabled title="Not enough gold">
+              🪙 Need {{ card.cost }}g
+            </button>
+          {% endif %}
+        </form>
+
+      </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🃏</div>
+    <p>No cards match your filters.</p>
+    {% if type_filter or tier_filter %}
+      <a href="{{ url_for('shop') }}" class="btn btn-ghost" style="margin-top: 1rem; display: inline-block;">
+        Clear filters
+      </a>
+    {% else %}
+      <p style="margin-top: 0.5rem; font-size: 0.85rem;">The tavern keeper is restocking…</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

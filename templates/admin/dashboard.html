@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">⚙️ Admin Dashboard</h1>
+
+<!-- ── Quick stats ─────────────────────────────────────────────────────── -->
+<div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+
+  <div style="
+    background: rgba(0,0,0,0.3); border: 1px solid var(--brown-light);
+    border-radius: 8px; padding: 0.75rem 1.4rem;
+    font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--text-dim);
+    display: flex; align-items: center; gap: 0.5rem;
+  ">
+    🃏 <span><strong style="color: var(--text-light);">{{ cards|length }}</strong> total cards</span>
+  </div>
+
+  <div style="
+    background: rgba(0,0,0,0.3); border: 1px solid var(--brown-light);
+    border-radius: 8px; padding: 0.75rem 1.4rem;
+    font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--text-dim);
+    display: flex; align-items: center; gap: 0.5rem;
+  ">
+    👥 <span><strong style="color: var(--text-light);">{{ users|length }}</strong> registered users</span>
+  </div>
+
+  <a href="{{ url_for('admin_add_card') }}" class="btn btn-gold" style="margin-left: auto;">
+    ＋ Add New Card
+  </a>
+
+</div>
+
+<!-- ── Cards table ─────────────────────────────────────────────────────── -->
+<h2 style="
+  font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 700;
+  color: var(--gold); letter-spacing: 0.06em;
+  margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem;
+">🃏 Cards in the Shop</h2>
+
+{% if cards %}
+<div style="overflow-x: auto; border-radius: 10px; border: 1px solid var(--brown-light);">
+  <table class="hs-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Tier</th>
+        <th>HP</th>
+        <th>Attack</th>
+        <th>Cost</th>
+        <th>Available</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for card in cards %}
+        <tr>
+          <td style="font-weight: 600; color: var(--text-light);">{{ card.name }}</td>
+          <td><span class="tag {{ card.card_type }}">
+            {% if card.card_type == 'murloc' %}🐟
+            {% elif card.card_type == 'beast' %}🐾
+            {% else %}☠️{% endif %}
+            {{ card.card_type | capitalize }}
+          </span></td>
+          <td>
+            <span class="stat tier" style="font-size: 0.7rem;">★ {{ card.tier }}</span>
+          </td>
+          <td>
+            <span class="stat hp" style="font-size: 0.7rem;">❤️ {{ card.hp }}</span>
+          </td>
+          <td>
+            <span class="stat attack" style="font-size: 0.7rem;">⚔️ {{ card.attack }}</span>
+          </td>
+          <td>
+            <span class="gold-badge" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
+              🪙 {{ card.cost }}
+            </span>
+          </td>
+          <td>
+            {% if card.is_available %}
+              <span style="color: #81c784; font-size: 0.85rem;">✔ Yes</span>
+            {% else %}
+              <span style="color: #ef5350; font-size: 0.85rem;">✘ No</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="{{ url_for('admin_edit_card', card_id=card.id) }}" class="btn btn-ghost" style="padding: 0.3rem 0.75rem; font-size: 0.7rem;">
+                ✏️ Edit
+              </a>
+              <form method="POST" action="{{ url_for('admin_delete_card', card_id=card.id) }}"
+                    onsubmit="return confirm('Delete {{ card.name }}? This cannot be undone.');">
+                <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.75rem; font-size: 0.7rem;">
+                  🗑 Delete
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🃏</div>
+    <p>No cards yet. Add one to get started!</p>
+  </div>
+{% endif %}
+
+<!-- ── Users table ─────────────────────────────────────────────────────── -->
+<h2 style="
+  font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 700;
+  color: var(--gold); letter-spacing: 0.06em;
+  margin: 2.5rem 0 0.85rem; display: flex; align-items: center; gap: 0.5rem;
+">👥 Registered Users</h2>
+
+{% if users %}
+<div style="overflow-x: auto; border-radius: 10px; border: 1px solid var(--brown-light);">
+  <table class="hs-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Username</th>
+        <th>Gold</th>
+        <th>Cards Owned</th>
+        <th>Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+        <tr>
+          <td style="color: var(--text-dim); font-size: 0.82rem;">{{ user.id }}</td>
+          <td style="font-weight: 600; color: var(--text-light);">
+            {{ user.username }}
+            {% if user.id == current_user.id %}
+              <span style="font-size: 0.7rem; color: var(--text-dim); font-style: italic;">(you)</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="gold-badge" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
+              🪙 {{ user.gold }}
+            </span>
+          </td>
+          <td style="color: var(--text-dim);">{{ user.collection | length }}</td>
+          <td>
+            {% if user.is_admin %}
+              <span style="
+                background: rgba(240,192,64,0.15); color: var(--gold);
+                border: 1px solid var(--gold-dark); border-radius: 20px;
+                font-family: 'Cinzel', serif; font-size: 0.65rem;
+                font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                padding: 0.15rem 0.55rem;
+              ">⚙️ Admin</span>
+            {% else %}
+              <span style="
+                background: rgba(255,255,255,0.05); color: var(--text-dim);
+                border: 1px solid var(--brown-light); border-radius: 20px;
+                font-family: 'Cinzel', serif; font-size: 0.65rem;
+                font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                padding: 0.15rem 0.55rem;
+              ">👤 User</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">👥</div>
+    <p>No users registered yet.</p>
+  </div>
+{% endif %}
+
+{% endblock %}
